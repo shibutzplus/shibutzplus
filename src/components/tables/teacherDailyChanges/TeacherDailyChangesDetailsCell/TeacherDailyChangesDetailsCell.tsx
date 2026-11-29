@@ -15,9 +15,19 @@ type TeacherDailyChangesDetailsCellProps = {
 };
 
 const TeacherDailyChangesDetailsCell: React.FC<TeacherDailyChangesDetailsCellProps> = ({ row, teacher }) => {
+    const isTeacherOriginal = (r?: TeacherScheduleType) => {
+        if (!r?.originalTeacher || !teacher) return false;
+        const isHistoryMock =
+            teacher.id === "history-teacher" ||
+            r.originalTeacher.id === "history-teacher";
+        return isHistoryMock
+            ? teacher.name === r.originalTeacher.name
+            : teacher.id === r.originalTeacher.id;
+    };
+
     const getReplaceText = (r?: TeacherScheduleType) => {
         if (!r?.originalTeacher) return null;
-        if (teacher?.id === r.originalTeacher?.id) {
+        if (isTeacherOriginal(r)) {
             if (r.subTeacher) return { text: r.subTeacher.name?.trim(), type: "replaced" };
             if (r.event) return { text: r.event?.trim(), type: "replaced" };
             return null;
@@ -83,13 +93,20 @@ const TeacherDailyChangesDetailsCell: React.FC<TeacherDailyChangesDetailsCellPro
         }
     }
 
+    const ownRow = isTeacherOriginal(row)
+        ? row
+        : isTeacherOriginal(row?.secondary)
+          ? row?.secondary
+          : undefined;
+    const commentToShow = ownRow ? ownRow.comment : row?.comment;
+
     return (
         <div className={`${row ? styles.cellContent : styles.emptyCell}`}>
-            {row?.comment && (
+            {commentToShow && (
                 <span
                     className={styles.commentIcon}
-                    title={row.comment}
-                    onClick={() => successToast(row.comment!)}
+                    title={commentToShow}
+                    onClick={() => successToast(commentToShow)}
                     style={{ cursor: "pointer" }}
                 >
                     <Icons.messageSquareSolid size={15} />

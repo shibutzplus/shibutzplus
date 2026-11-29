@@ -20,13 +20,29 @@
   border-radius: var(--border-radius-cell);
 }
 
-.warningText {
-  color: rgb(180, 83, 83);
-  font-size: 0.9rem;
+.entryBlock {
+  width: 100%;
+}
+
+.chainContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.chainDivider {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  margin: 6px 0;
+  width: 100%;
+}
+
+.chainLabel {
+  font-size: 0.8rem;
   font-weight: 500;
-  margin-top: 8px;
-  margin-bottom: 4px;
+  color: var(--disabled-text-color, #777);
+  margin-bottom: 2px;
   direction: rtl;
+  text-align: right;
 }
 
 /* > 600 */
@@ -35,10 +51,6 @@
     justify-content: flex-start;
     padding: 10px 15px;
     min-height: var(--table-teacher-cell-height);
-  }
-
-  .warningText {
-    margin-bottom: 0px;
   }
 }
 

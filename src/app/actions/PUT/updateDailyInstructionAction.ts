@@ -2,7 +2,7 @@
 
 import { publicAuthAndParams } from "@/utils/authUtils";
 import messages from "@/resources/messages";
-import { eq, and, or } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { db, schema, executeQuery } from "../../../db";
 import { revalidateTag } from "next/cache";
 import { cacheTags } from "@/lib/cacheTags";
@@ -56,7 +56,7 @@ export async function updateDailyInstructionAction(
                 return updated;
             }
 
-            // 2. If it's a cross-reference swap (legacy support)
+            // 2. Fallback by teacher IDs if rowId was recreated
             if (hour != null && schoolId && originalTeacherId && subTeacherId) {
                 updated = await db
                     .update(schema.dailySchedule)
@@ -66,16 +66,8 @@ export async function updateDailyInstructionAction(
                             eq(schema.dailySchedule.date, date),
                             eq(schema.dailySchedule.hour, hour),
                             eq(schema.dailySchedule.schoolId, schoolId),
-                            or(
-                                and(
-                                    eq(schema.dailySchedule.originalTeacherId, originalTeacherId),
-                                    eq(schema.dailySchedule.subTeacherId, subTeacherId),
-                                ),
-                                and(
-                                    eq(schema.dailySchedule.originalTeacherId, subTeacherId),
-                                    eq(schema.dailySchedule.subTeacherId, originalTeacherId),
-                                ),
-                            ),
+                            eq(schema.dailySchedule.originalTeacherId, originalTeacherId),
+                            eq(schema.dailySchedule.subTeacherId, subTeacherId),
                         ),
                     )
                     .returning();

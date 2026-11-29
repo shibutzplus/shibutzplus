@@ -68,9 +68,6 @@ export const populatePortalTable = (
                 instructions: entry.instructions,
                 comment: entry.comment,
                 isRegular: entry.isRegular,
-                isChainOriginalReplacing: entry.isChainOriginalReplacing,
-                isChainSubReplaced: entry.isChainSubReplaced,
-                chainTeacherName: entry.chainTeacherName,
             };
 
             if (next[selectedDate]![hour]) {

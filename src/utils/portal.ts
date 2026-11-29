@@ -19,19 +19,15 @@ export const getInstructionPlaceholder = (row?: TeacherScheduleType, teacher?: T
         return { text: "" };
     }
 
-    // Cross replacement: Teacher A replaces Teacher B AND Teacher B replaces Teacher A
-    const isCrossReplacement =
-        row.originalTeacher && row.subTeacher &&
-        row.secondary &&
-        row.originalTeacher.id === row.secondary.subTeacher?.id &&
-        row.subTeacher.id === row.secondary.originalTeacher?.id;
-
-    if (isCrossReplacement) {
-        return { text: `הזינו כאן את חומרי הלימוד (הצרחה)` };
-    }
+    const isHistoryMock =
+        teacher.id === "history-teacher" ||
+        row.originalTeacher?.id === "history-teacher" ||
+        row.subTeacher?.id === "history-teacher";
 
     // If I am the main teacher
-    const isOriginalTeacher = teacher.id === row.originalTeacher?.id;
+    const isOriginalTeacher = isHistoryMock
+        ? teacher.name === row.originalTeacher?.name
+        : teacher.id === row.originalTeacher?.id;
     const subName = row.subTeacher?.name;
     if (isOriginalTeacher) {
         return {
@@ -40,7 +36,9 @@ export const getInstructionPlaceholder = (row?: TeacherScheduleType, teacher?: T
     }
 
     // If I am the substitute teacher
-    const isSubTeacher = teacher.id === row.subTeacher?.id;
+    const isSubTeacher = isHistoryMock
+        ? teacher.name === row.subTeacher?.name
+        : teacher.id === row.subTeacher?.id;
     const originalName = row.originalTeacher?.name;
     if (isSubTeacher) {
         return {
