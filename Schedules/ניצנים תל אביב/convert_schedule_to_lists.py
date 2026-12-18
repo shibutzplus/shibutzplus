@@ -34,7 +34,7 @@ TEACHER_DOCX = os.path.join(BASE_DIR, "מורים.docx")
 # School metadata
 SCHOOL_ID = "isfxl6jyrrhrmua8zkj9suyv"
 SCHOOL_NAME = "ניצנים"
-META_TIMESTAMP = "04/10/2026 07:17:58"
+META_TIMESTAMP = "30/11/2026 09:42:51"
 
 HOUR_LABELS = {
     0: "שעה 0",
@@ -128,7 +128,21 @@ TEACHER_NAME_MAP = {
     'רם גאן': 'רם גאן',
     'דור קרקובר': 'דור קרקובר',
     'דניאל סער': 'דניאל סער',
+    '1שני שטרית ד': 'שני שטרית ד1',
 }
+
+# Teachers who continue in the school even if they have no pages in מורים.pdf
+CONTINUING_TEACHERS = [
+    'אגמון ליטל',
+    'אורי לוי',
+    'אורנה שרגא',
+    'אפרת גולדשטיין',
+    'אתי ענבר',
+    'דניאל דיין',
+    'מוניק איליי',
+    'רייכמן שרה',
+    'רם גאן',
+]
 
 # WorkGroup / Individual activities
 WORKGROUP_SUBJECTS = {
@@ -333,6 +347,12 @@ def extract_data_from_teachers_pdf():
                     lesson_str = f"{wg_name}, קבוצה"
                     teacher_entries[current_teacher][day_num].append((h_num, lesson_str))
 
+                elif len(c_lines) == 2:
+                    # Two workgroup / individual activities in the same slot
+                    wg_lines = [f"{clean_subject(line)}, קבוצה" for line in c_lines]
+                    lesson_str = "\n".join(wg_lines)
+                    teacher_entries[current_teacher][day_num].append((h_num, lesson_str))
+
                 elif len(c_lines) >= 3:
                     # Regular teaching lesson: Subject, Class(es), Type
                     subj = clean_subject(c_lines[0])
@@ -362,10 +382,34 @@ def extract_data_from_teachers_pdf():
 
                     teacher_entries[current_teacher][day_num].append((h_num, lesson_str))
 
+    for t_name in CONTINUING_TEACHERS:
+        if t_name not in teacher_entries:
+            teacher_entries[t_name] = {d_num: [] for d_num in range(1, 7)}
+
     for t_name, day_lessons in teacher_entries.items():
+        # Deduplicate entries for the same (day, hour) when multiple PDF cards map to one teacher
+        cleaned_day_lessons = {}
+        for d_num, items in day_lessons.items():
+            by_hour = {}
+            for h_num, lesson_str in items:
+                by_hour.setdefault(h_num, [])
+                if lesson_str not in by_hour[h_num]:
+                    by_hour[h_num].append(lesson_str)
+            deduped = []
+            for h_num, strs in by_hour.items():
+                if len(strs) > 1:
+                    # Drop bare "<subj>, קבוצה" if a full class lesson "<subj>, <classes>, <type>" exists in the same hour
+                    filtered = [
+                        s for s in strs
+                        if not (s.endswith(", קבוצה") and any(other != s and other.startswith(s[:-len(", קבוצה")] + ", ") for other in strs))
+                    ]
+                    strs = filtered or strs
+                for s in strs:
+                    deduped.append((h_num, s))
+            cleaned_day_lessons[d_num] = deduped
         teacher_schedules.append({
             'teacher': t_name,
-            'day_lessons': day_lessons
+            'day_lessons': cleaned_day_lessons
         })
 
     return teacher_schedules, class_from_teachers
@@ -588,6 +632,8 @@ def create_classes_docx(class_from_teachers):
                     raw_lines = [l.strip()[::-1] for l in cell_text.split('\n') if l.strip()]
                     if len(raw_lines) >= 3:
                         subj = clean_subject(raw_lines[0])
+                        if is_workgroup(subj):
+                            continue
                         teach = clean_teacher(raw_lines[1])
                         l_type = raw_lines[2]
                         content = f"{subj}, {teach}, {l_type}"

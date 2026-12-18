@@ -204,22 +204,6 @@ const HamburgerNav: React.FC<HamburgerNavProps> = ({
                             };
                         }
                     }
-                    if (link.p === routePath.teacherChangesUnpublished.p) {
-                        if (teacher?.role === TeacherRoleValues.STAFF) {
-                            return null;
-                        }
-                        // זמנית מנוטרל (הכנה לעתיד)
-                        const hasUnpublished = false && portalContext?.hasUnpublishedFutureAbsences;
-                        if (!hasUnpublished) {
-                            return null;
-                        }
-                        if (teacher) {
-                            return {
-                                ...link,
-                                p: `${routePath.teacherChangesUnpublished.p}/${teacher.schoolId}/${teacher.id}`,
-                            };
-                        }
-                    }
                     if (link.p === routePath.teacherChangesAlt.p) {
                         // Only regular teachers see the emergency alternative schedule
                         // And only if the 'displayAltSchedule'

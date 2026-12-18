@@ -85,6 +85,7 @@ TEACHER_LASTNAME_MAP = {
     '- בנצי יטי': 'קרב - בנצי יטיב',
     'בנצי יטי': 'קרב - בנצי יטיב',
     'בנצי יטיב': 'קרב - בנצי יטיב',
+    'יטיב': 'קרב - בנצי יטיב',
     'אבו סנינה': 'שירין אבו סנינה',
     'שירין אבו סנינה שירין': 'שירין אבו סנינה',
     'אברהם': 'שירה אברהם',
@@ -368,15 +369,25 @@ def parse_class_cell_lessons(cell_v: str, curr_class: str, full_teachers: list) 
             les_other = f'{other_sub}, {other_teacher}, הוראה' if other_teacher else f'{other_sub}, הוראה'
             return [les_spec, les_other] if spec_idx == 0 else [les_other, les_spec]
 
-    # Case 3: 2 lines with special subject (e.g. ג2 Day 5: ['סוף תוף הכ', 'שפה'])
+    # Case 3: 2 lines with special subject + second subject (e.g. ג2 Day 5: ['סוף תוף הכ', 'שפה'])
+    # Skip if lines[1] is actually a teacher name (e.g. ['סינקופה- ס', 'יטיב'])
     if len(lines) == 2 and ('סוף תוף' in lines[0] or normalize_subject(lines[0]) in SPECIAL_SUBJECT_TEACHERS or lines[0] in SPECIAL_SUBJECT_TEACHERS):
-        spec_sub = normalize_subject(lines[0])
-        spec_teacher = SPECIAL_SUBJECT_TEACHERS.get(spec_sub, SPECIAL_SUBJECT_TEACHERS.get(lines[0], 'קרב - בנצי יטיב'))
-        other_sub = normalize_subject(lines[1])
-        other_teacher = CLASS_HOMEROOM_TEACHERS.get(curr_class, '')
-        les_spec = f'{spec_sub}, {spec_teacher}, הוראה' if spec_teacher else f'{spec_sub}, הוראה'
-        les_other = f'{other_sub}, {other_teacher}, הוראה' if other_teacher else f'{other_sub}, הוראה'
-        return [les_spec, les_other]
+        second = lines[1]
+        is_teacher = (
+            second in TEACHER_LASTNAME_MAP
+            or second in TEACHER_CANONICAL_MAP
+            or second in SPECIAL_SUBJECT_TEACHERS
+            or second in full_teachers
+            or any(second in ft or ft.endswith(second) for ft in full_teachers)
+        )
+        if not is_teacher:
+            spec_sub = normalize_subject(lines[0])
+            spec_teacher = SPECIAL_SUBJECT_TEACHERS.get(spec_sub, SPECIAL_SUBJECT_TEACHERS.get(lines[0], 'קרב - בנצי יטיב'))
+            other_sub = normalize_subject(second)
+            other_teacher = CLASS_HOMEROOM_TEACHERS.get(curr_class, '')
+            les_spec = f'{spec_sub}, {spec_teacher}, הוראה' if spec_teacher else f'{spec_sub}, הוראה'
+            les_other = f'{other_sub}, {other_teacher}, הוראה' if other_teacher else f'{other_sub}, הוראה'
+            return [les_spec, les_other]
 
     # Standard cell: lines[0] is subject, lines[1] is teacher label (if exists)
     sub = normalize_subject(lines[0])

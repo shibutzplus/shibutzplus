@@ -1,4 +1,4 @@
-import { HDate } from "@hebcal/core";
+import { HDate, months } from "@hebcal/core";
 
 /**
  * Returns true if the given date falls within an Israeli Ministry of Education holiday period.
@@ -104,7 +104,11 @@ export function getSchoolHolidayName(date: Date): string | null {
         if (day === 22) return "שמחת תורה 🌴";
     }
     if (month === "Kislev" && day >= 25) return "חופשת חנוכה 🕎";
-    if (month === "Tevet" && day <= 3) return "חופשת חנוכה 🕎";
+    if (month === "Tevet") {
+        // Hanukkah is 8 days starting 25 Kislev: ends 2 Tevet when Kislev has 30 days, 3 Tevet when 29 days
+        const tevetEndDay = 32 - HDate.daysInMonth(months.KISLEV, hDate.getFullYear());
+        if (day <= tevetEndDay) return "חופשת חנוכה 🕎";
+    }
     if (month === "Adar I" || month === "Adar II" || month === "Adar") {
         if (day === 13) return "תענית אסתר 🎭";
         if (day === 14 || day === 15) return "חופשת פורים 🎭";

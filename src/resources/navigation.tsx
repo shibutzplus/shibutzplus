@@ -192,16 +192,6 @@ export const NAV_LINK_GROUPS: ILinkGroup[] = [
                 Icon: <Icons.teacher size={22} />,
             },
             {
-                name: (
-                    <div style={{ display: "flex", flexDirection: "column", lineHeight: "1.2" }}>
-                        <span>המערכת שלי</span>
-                        <span style={{ fontSize: "0.85em", paddingTop: "5px" }}>(שינויים שלא פורסמו)</span>
-                    </div>
-                ),
-                p: routePath.teacherChangesUnpublished.p,
-                Icon: <Icons.teacher size={22} />,
-            },
-            {
                 name: routePath.schoolChanges.menuTitle ?? routePath.schoolChanges.title,
                 p: routePath.schoolChanges.p,
                 Icon: <Icons.calendar size={24} />,

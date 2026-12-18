@@ -10,10 +10,12 @@ import SlidingPanel from "@/components/ui/SlidingPanel/SlidingPanel";
 import FullScreenContainer from "@/components/layout/pageLayouts/FullScreenLayout/FullScreenContainer";
 import CommonDailySchoolFullTable from "@/components/tables/commonDailySchoolFull/CommonDailySchoolFullTable";
 import CommonDailyClassesFullTable from "@/components/tables/commonDailyClassesFull/CommonDailyClassesFullTable";
+import DailyAllClassesMatrix from "@/components/tables/commonDailyClassesFull/DailyAllClassesMatrix";
 import MngrDailyBldTable from "@/components/tables/mngrDailyBld/MngrDailyBldTable/MngrDailyBldTable";
 import TeacherDailyChangesTable from "@/components/tables/teacherDailyChanges/TeacherDailyChangesTable/TeacherDailyChangesTable";
 import TeacherCommentsPanelContent, { CommentPanelData } from "@/components/tables/teacherDailyChanges/TeacherCommentsPanelContent/TeacherCommentsPanelContent";
 import { buildClassSchedule } from "@/utils/dailyClassSchedule";
+import { DAYS_OF_WEEK_FORMAT } from "@/utils/time";
 import styles from "./DailySchedule.module.css";
 import { TeacherType } from "@/models/types/teachers";
 import { useEffect } from "react";
@@ -32,6 +34,7 @@ const DailyScheduleContent: React.FC = () => {
     const [panelMode, setPanelMode] = useState<"schedule" | "comments">("schedule");
     const [teacher, setTeacher] = useState<TeacherType>();
     const [commentPanelData, setCommentPanelData] = useState<CommentPanelData | null>(null);
+    const [classesFilterMode, setClassesFilterMode] = useState<"changes" | "all">("changes");
     const { setMainDailyTable } = useDailyTableContext();
 
     const handleTeacherClick = async (teacher: TeacherType) => {
@@ -87,7 +90,58 @@ const DailyScheduleContent: React.FC = () => {
         return Object.keys(classSchedule).length > 0;
     }, [schedule, mainClasses]);
 
-    const showClasses = previewType === "classes" && hasClassChanges;
+    const canSwitchToClasses = hasClassChanges || (mainClasses && mainClasses.length > 0);
+    const showClasses = previewType === "classes" && canSwitchToClasses;
+
+    const previewDayLabel = React.useMemo(() => {
+        if (!selectedDate) return "";
+        const [y, m, d] = selectedDate.split("-").map(Number);
+        if (!y || !m || !d) return "";
+        const dayIdx = new Date(y, m - 1, d).getDay();
+        return DAYS_OF_WEEK_FORMAT[dayIdx] ?? "";
+    }, [selectedDate]);
+
+    const previewTypeTopBar = canSwitchToClasses ? (
+        <div className={styles.previewTabs} role="tablist" aria-label="סוג תצוגה">
+            <button
+                type="button"
+                role="tab"
+                aria-selected={!showClasses}
+                className={`${styles.previewTabBtn} ${!showClasses ? styles.previewTabBtnActive : ""}`}
+                onClick={() => setPreviewType("teachers")}
+            >
+                לפי מורים
+            </button>
+            <button
+                type="button"
+                role="tab"
+                aria-selected={showClasses}
+                className={`${styles.previewTabBtn} ${showClasses ? styles.previewTabBtnActive : ""}`}
+                onClick={() => setPreviewType("classes")}
+            >
+                לפי כיתות
+            </button>
+        </div>
+    ) : null;
+
+    const classesTopBar = showClasses ? (
+        <label className={styles.fullScheduleSwitchWrap}>
+            <span className={styles.fullScheduleSwitchLabel}>מערכת מלאה</span>
+            <button
+                type="button"
+                role="switch"
+                aria-checked={classesFilterMode === "all"}
+                className={`${styles.switchTrack} ${classesFilterMode === "all" ? styles.switchTrackOn : ""}`}
+                onClick={() =>
+                    setClassesFilterMode((prev) => (prev === "all" ? "changes" : "all"))
+                }
+            >
+                <span
+                    className={`${styles.switchKnob} ${classesFilterMode === "all" ? styles.switchKnobOn : ""}`}
+                />
+            </button>
+        </label>
+    ) : null;
 
     if (isLoading)
         return (
@@ -108,21 +162,37 @@ const DailyScheduleContent: React.FC = () => {
             {isPreviewMode ? (
                 <FullScreenContainer
                     onExit={() => togglePreviewMode()}
-                    onSwitch={
-                        hasClassChanges
-                            ? () => setPreviewType(previewType === "teachers" ? "classes" : "teachers")
-                            : undefined
-                    }
                     isSwitched={showClasses}
                     isLoading={isLoading}
+                    topBarTitle={
+                        <>
+                            <span>תצוגה מקדימה</span>
+                            {previewDayLabel && (
+                                <span className={styles.previewDateSub}>({previewDayLabel})</span>
+                            )}
+                        </>
+                    }
+                    topBarRightContent={previewTypeTopBar}
+                    topBarContent={classesTopBar}
                 >
                     {showClasses ? (
-                        <CommonDailyClassesFullTable
-                            mainDailyTable={mainDailyTable}
-                            selectedDate={selectedDate}
-                            fromHour={settings?.fromHour}
-                            toHour={settings?.toHour}
-                        />
+                        classesFilterMode === "all" ? (
+                            <DailyAllClassesMatrix
+                                mainDailyTable={mainDailyTable}
+                                selectedDate={selectedDate}
+                                fromHour={settings?.fromHour}
+                                toHour={settings?.toHour}
+                            />
+                        ) : hasClassChanges ? (
+                            <CommonDailyClassesFullTable
+                                mainDailyTable={mainDailyTable}
+                                selectedDate={selectedDate}
+                                fromHour={settings?.fromHour}
+                                toHour={settings?.toHour}
+                            />
+                        ) : (
+                            <div className={styles.emptyPreviewMsg}>אין שינויים בכיתות ביום זה</div>
+                        )
                     ) : (
                         <CommonDailySchoolFullTable
                             mainDailyTable={mainDailyTable}

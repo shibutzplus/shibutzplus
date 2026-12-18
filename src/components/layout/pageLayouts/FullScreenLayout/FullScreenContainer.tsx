@@ -11,6 +11,9 @@ type FullScreenContainerProps = {
     onSwitch?: () => void;
     isSwitched?: boolean;
     isLoading?: boolean;
+    topBarTitle?: React.ReactNode;
+    topBarContent?: React.ReactNode;
+    topBarRightContent?: React.ReactNode;
 };
 
 /**
@@ -24,6 +27,9 @@ export default function FullScreenContainer({
     onSwitch,
     isSwitched = false,
     isLoading = false,
+    topBarTitle,
+    topBarContent,
+    topBarRightContent,
 }: FullScreenContainerProps) {
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -41,6 +47,63 @@ export default function FullScreenContainer({
     const computedTitle = isSwitched
         ? "מעבר לתצוגה לפי מורים"
         : "מעבר לתצוגה לפי כיתות";
+
+    if (topBarContent !== undefined) {
+        return (
+            <div className={styles.fullScreenWithBar}>
+                <div className={styles.topBar}>
+                    <div className={styles.topBarRight}>
+                        {topBarTitle && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={onExit}
+                                    className={styles.topBarEyeBtn}
+                                    title="יציאה מתצוגה מקדימה"
+                                    aria-label="יציאה מתצוגה מקדימה"
+                                >
+                                    <Icons.arrowRight size={24} aria-hidden="true" />
+                                </button>
+                                <h3 className={styles.topBarTitle}>{topBarTitle}</h3>
+                            </>
+                        )}
+                    </div>
+                    <div className={styles.topBarCenter}>
+                        {!isLoading && (
+                            topBarRightContent ? (
+                                topBarRightContent
+                            ) : onSwitch ? (
+                                <button
+                                    className={styles.barSwitchBtn}
+                                    onClick={onSwitch}
+                                    title={computedTitle}
+                                    aria-label={computedTitle}
+                                >
+                                    <span
+                                        className={`${styles.switchIcon} ${
+                                            isSwitched ? styles.switchIconFlipped : ""
+                                        }`}
+                                    >
+                                        <Icons.switchBold size={22} />
+                                    </span>
+                                </button>
+                            ) : null
+                        )}
+                        {topBarContent}
+                    </div>
+                    <div className={styles.topBarLeftAction}>
+                        {!isLoading && (
+                            <CloseButton
+                                onClose={onExit}
+                                size="lg"
+                            />
+                        )}
+                    </div>
+                </div>
+                <div className={styles.barContent}>{children}</div>
+            </div>
+        );
+    }
 
     return (
         <div

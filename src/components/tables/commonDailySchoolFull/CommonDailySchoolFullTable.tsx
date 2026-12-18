@@ -216,7 +216,7 @@ const CommonDailySchoolFullTable: React.FC<CommonDailySchoolFullTableProps> = ({
                 {rows.map((row) => (
                     <div key={row} className={styles.row} style={gridStyle}>
                         <div className={styles.rowNumberCell}>
-                            {row}
+                            <span className={styles.rowNumberCircle}>{row}</span>
                         </div>
                         <div className={styles.spacerCell} /> {/* 2px Spacer */}
                         {sortedTableColumns.map((colId) => {

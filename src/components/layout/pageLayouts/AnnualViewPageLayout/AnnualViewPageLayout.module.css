@@ -151,7 +151,8 @@
 
 /* <= 460px */
 @media (max-width: 460px) {
-    .nextButton {
+    .nextButton,
+    .infoInlineButton {
         display: none;
     }
 

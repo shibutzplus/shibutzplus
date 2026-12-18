@@ -725,8 +725,10 @@ const AnnualImportContent = () => {
                                                             <tr key={hour}>
                                                                 <td className={styles.hourCell}>{hour}</td>
                                                                 {[1, 2, 3, 4, 5, 6].map(day => {
-                                                                    const cell = teacherSchedule.find(s => s.day === day && s.hour === hour);
-                                                                    const existingCell = existingSchedule.find(s => s.day === day && s.hour === hour);
+                                                                    const cells = teacherSchedule.filter(s => s.day === day && s.hour === hour);
+                                                                    const cell = cells[0];
+                                                                    const existingCells = existingSchedule.filter(s => s.day === day && s.hour === hour);
+                                                                    const existingCell = existingCells[0];
 
                                                                     const checkValidity = () => {
                                                                         if (!cell) return false;
@@ -738,15 +740,25 @@ const AnnualImportContent = () => {
 
                                                                     const checkChanged = () => {
                                                                         if (!selectedTeacherId || !(selectedTeacherId in existingSchedules)) return false;
-                                                                        if (cell && !existingCell) return true;
-                                                                        if (!cell && existingCell) return true;
-                                                                        if (cell && existingCell) {
-                                                                            const norm = (s: string) => s.replace(/^(כיתה|כיתת|שכבת)\s+/g, "").replace(/['"״׳\u05F4\u05F3\u201C\u201D\u2018\u2019\s]/g, "").trim();
-                                                                            const sameSubject = cell.subject?.trim() === existingCell.subjectName?.trim();
-                                                                            const isWg = cell.class === "קבוצה" || cell.subject === cell.class || existingCell.className === existingCell.subjectName;
-                                                                            if (isWg) return !sameSubject;
-                                                                            const sameClass = norm(cell.class || "") === norm(existingCell.className || "");
-                                                                            return !sameSubject || !sameClass;
+                                                                        if (cells.length > 0 && existingCells.length === 0) return true;
+                                                                        if (cells.length === 0 && existingCells.length > 0) return true;
+                                                                        if (cells.length > 0 && existingCells.length > 0) {
+                                                                            const norm = (s: string) => s.trim().replace(/^(כיתה|כיתת|שכבת)\s+/g, "").replace(/['"״׳\u05F4\u05F3\u201C\u201D\u2018\u2019\s]/g, "").trim();
+                                                                            const newSubjects = Array.from(new Set(cells.map(c => c.subject?.trim() || ""))).sort().join("|");
+                                                                            const oldSubjects = Array.from(new Set(existingCells.map(c => c.subjectName?.trim() || ""))).sort().join("|");
+                                                                            if (newSubjects !== oldSubjects) return true;
+
+                                                                            const allNewWg = cells.every(c => c.class === "קבוצה" || c.subject === c.class);
+                                                                            const allOldWg = existingCells.every(c => c.className === c.subjectName);
+                                                                            if (allNewWg && allOldWg) return false;
+
+                                                                            const newClasses = Array.from(new Set(
+                                                                                cells.flatMap(c => (c.class || "").split(",").map(norm).filter(Boolean))
+                                                                            )).sort().join("|");
+                                                                            const oldClasses = Array.from(new Set(
+                                                                                existingCells.flatMap(c => (c.className || "").split(",").map(norm).filter(Boolean))
+                                                                            )).sort().join("|");
+                                                                            return newClasses !== oldClasses;
                                                                         }
                                                                         return false;
                                                                     };
@@ -755,10 +767,13 @@ const AnnualImportContent = () => {
                                                                     const isChanged = checkChanged();
                                                                     const bgClass = cell && !isValid ? styles.invalidCell : isChanged ? styles.changedCell : '';
 
+                                                                    const existingSummary = existingCells.length > 0
+                                                                        ? `${existingCells[0].subjectName}, ${existingCells.map(e => e.className).join(", ")}`
+                                                                        : "";
                                                                     const tooltipText = isChanged
                                                                         ? (cell
-                                                                            ? (existingCell ? `שונה מהמערכת (קודם: ${existingCell.subjectName}, ${existingCell.className})` : 'שיעור חדש במערכת')
-                                                                            : `שיעור שבוטל (קודם: ${existingCell?.subjectName}, ${existingCell?.className})`)
+                                                                            ? (existingCell ? `שונה מהמערכת (קודם: ${existingSummary})` : 'שיעור חדש במערכת')
+                                                                            : `שיעור שבוטל (קודם: ${existingSummary})`)
                                                                         : undefined;
 
                                                                     const handleCellClick = () => {

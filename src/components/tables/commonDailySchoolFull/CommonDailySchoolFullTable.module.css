@@ -12,7 +12,7 @@
     display: grid;
     height: 9vh;
     width: 100%;
-    grid-template-columns: minmax(20px, 3vw) 2px repeat(var(--num-cols), var(--col-width));
+    grid-template-columns: 34px 2px repeat(var(--num-cols), var(--col-width));
 }
 
 .headerCell {
@@ -84,7 +84,7 @@
     min-height: 12vh;
     display: grid;
     width: 100%;
-    grid-template-columns: minmax(20px, 3vw) 2px repeat(var(--num-cols), var(--col-width));
+    grid-template-columns: 34px 2px repeat(var(--num-cols), var(--col-width));
 }
 
 .rowNumberCell {
@@ -95,6 +95,19 @@
     font-size: var(--font-size);
     border: 1px solid #ddd;
     border-bottom: 1px solid var(--inner-background-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rowNumberCircle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--top-color, #ffffff);
+    color: var(--dark-text-color, #494949);
+    font-weight: 600;
+    font-size: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -113,6 +126,10 @@
     justify-content: center;
     min-width: 0;
     position: relative;
+}
+
+.cellMissing {
+    background-color: #fff5f6;
 }
 
 .spacerCell {

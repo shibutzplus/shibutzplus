@@ -78,6 +78,143 @@
     }
 }
 
+.fullScreenWithBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    z-index: 9999;
+    background-color: var(--background-color, #FCFDFF);
+    display: flex;
+    flex-direction: column;
+}
+
+.topBar {
+    height: var(--header-height, 64px);
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 12px;
+    background-color: var(--top-color, #ffffff);
+    box-shadow: var(--box-shadow-primary);
+    z-index: 10;
+    box-sizing: border-box;
+    direction: rtl;
+}
+
+.topBarRight {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 100%;
+    min-width: 0;
+}
+
+.topBarEyeBtn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    color: var(--dark-text-color, #494949);
+    opacity: 0.8;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.topBarEyeBtn:hover {
+    opacity: 1;
+}
+
+.topBarTitle {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--dark-text-color, #494949);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+}
+
+.topBarCenter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 100%;
+}
+
+.topBarLeftAction {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.barSwitchBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #4b5563;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.barSwitchBtn:hover {
+    background-color: #f1f5f9;
+    transform: scale(1.06);
+}
+
+.barContent {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--padding-top-desktop, 1rem);
+    box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+    .topBar {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 10px;
+        gap: 6px;
+    }
+
+    .topBarCenter {
+        gap: 8px;
+    }
+
+    .topBarRight {
+        gap: 6px;
+    }
+}
+
+@media (max-width: 500px) {
+    .topBarTitle {
+        display: none;
+    }
+}
+
+@media (max-width: 340px) {
+    .topBarEyeBtn {
+        display: none;
+    }
+}
+
 @media (max-height: 600px) {
     .fabClose {
         top: 3px;

@@ -47,13 +47,12 @@ export default function PortalPageLayout({ children }: PortalPageLayoutProps) {
         const { hasRelevantUpdate, newLists } = await handleIncomingSync(items);
 
         if (hasRelevantUpdate) {
-            const isUnpublishedPortal = pathname.includes(router.teacherChangesUnpublished.p);
-            const res = await handleRefreshDates({ includeFutureAbsences: isUnpublishedPortal });
+            const res = await handleRefreshDates();
             const effectiveDate = res.selected;
             const freshOptions = res.options || [];
             const isValidDate = freshOptions.some(d => d.value === effectiveDate);
 
-            if (pathname.includes(router.teacherChanges.p) || pathname.includes(router.teacherChangesUnpublished.p)) {
+            if (pathname.includes(router.teacherChanges.p)) {
                 if (isValidDate) await refreshMaterialTeacherPortal(teacher, effectiveDate);
             } else if (
                 pathname.includes(router.schoolChanges.p) ||
@@ -161,7 +160,6 @@ export default function PortalPageLayout({ children }: PortalPageLayoutProps) {
                 !teacher ||
                     isRegularTeacher ||
                     (teacher?.role === TeacherRoleValues.SUBSTITUTE && settings?.displaySchedule2Susb) ? (
-                    !pathname.includes(router.teacherChangesUnpublished.p) &&
                     pathname.includes(router.teacherChanges.p) &&
                     mainPortalTable[selectedDate] &&
                     Object.values(mainPortalTable[selectedDate]).some((row) => !row.isRegular) ? (
